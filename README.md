@@ -1,6 +1,6 @@
 
 
-T# 🎮 InfoGames
+🎮 InfoGames
 
 Aplicativo mobile desenvolvido com **React Native/Expo** como projeto acadêmico da disciplina de Desenvolvimento Mobile — UNISUAM.
 
