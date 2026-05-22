@@ -16,9 +16,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import '@/lib/firebase';
-import { createUserWithEmailAndPassword, getAuth, signOut, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, getAuth, sendEmailVerification, signOut, updateProfile } from 'firebase/auth';
 
-// ── Validação de senha forte ──────────────────────────────────────────────────
 function senhaForte(s: string): string | null {
   if (s.length < 8)             return 'Mínimo 8 caracteres.';
   if (!/[A-Z]/.test(s))         return 'Precisa de ao menos 1 letra maiúscula.';
@@ -49,8 +48,6 @@ function ReqItem({ ok, label }: { ok: boolean; label: string }) {
     </View>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
 
 export default function CadastroScreen() {
   const router = useRouter();
@@ -95,8 +92,18 @@ export default function CadastroScreen() {
     try {
       const { user } = await createUserWithEmailAndPassword(auth, email.trim(), senha);
       await updateProfile(user, { displayName: nome.trim() });
+
+      // ✉️ Envia e-mail de verificação
+      await sendEmailVerification(user);
+
       await signOut(auth);
-      router.replace('/login');
+
+      showModal(
+        '✉️ Verifique seu e-mail',
+        `Enviamos um link de confirmação para:\n\n${email.trim()}\n\nClique no botão do e-mail antes de fazer login.`,
+        'sucesso'
+      );
+
     } catch (err: any) {
       const msg =
         err.code === 'auth/email-already-in-use' ? 'Este e-mail já está em uso.' :
@@ -109,12 +116,18 @@ export default function CadastroScreen() {
     }
   }
 
+  function handleModalOk() {
+    setModalVisible(false);
+    if (modalMsg.tipo === 'sucesso') {
+      router.replace('/login');
+    }
+  }
+
   return (
     <SafeAreaView style={s.safe}>
       <KeyboardAvoidingView style={s.kav} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
 
-          {/* Cabeçalho */}
           <View style={s.header}>
             <TouchableOpacity onPress={() => router.back()} style={s.backBtn}>
               <Text style={s.backText}>← Voltar</Text>
@@ -126,7 +139,6 @@ export default function CadastroScreen() {
 
           <View style={s.card}>
 
-            {/* Nome */}
             <Text style={s.label}>Nome</Text>
             <View style={s.inputWrap}>
               <Text style={s.inputIcon}>👤</Text>
@@ -134,7 +146,6 @@ export default function CadastroScreen() {
                 autoCapitalize="words" value={nome} onChangeText={setNome} />
             </View>
 
-            {/* E-mail */}
             <Text style={s.label}>E-mail</Text>
             <View style={s.inputWrap}>
               <Text style={s.inputIcon}>✉️</Text>
@@ -142,7 +153,6 @@ export default function CadastroScreen() {
                 keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} />
             </View>
 
-            {/* Senha */}
             <Text style={s.label}>Senha</Text>
             <View style={s.inputWrap}>
               <Text style={s.inputIcon}>🔒</Text>
@@ -153,7 +163,6 @@ export default function CadastroScreen() {
               </TouchableOpacity>
             </View>
 
-            {/* Requisitos */}
             {senha.length > 0 && (
               <View style={s.reqBox}>
                 <ReqItem ok={senha.length >= 8}           label="Mínimo 8 caracteres" />
@@ -164,7 +173,6 @@ export default function CadastroScreen() {
               </View>
             )}
 
-            {/* Barra de força */}
             {senha.length > 0 && (
               <View style={s.strengthRow}>
                 {[1,2,3,4,5].map(i => (
@@ -174,7 +182,6 @@ export default function CadastroScreen() {
               </View>
             )}
 
-            {/* Confirmar senha */}
             <Text style={s.label}>Confirmar senha</Text>
             <View style={[s.inputWrap, confirma.length > 0 && { borderColor: confirma === senha ? '#00f5d4' : '#ff6b6b' }]}>
               <Text style={s.inputIcon}>🔐</Text>
@@ -205,7 +212,6 @@ export default function CadastroScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Modal customizado */}
       <Modal transparent animationType="fade" visible={modalVisible}>
         <View style={s.modalOverlay}>
           <View style={s.modalBox}>
@@ -214,7 +220,7 @@ export default function CadastroScreen() {
             </Text>
             <Text style={s.modalTitulo}>{modalMsg.titulo}</Text>
             <Text style={s.modalTexto}>{modalMsg.texto}</Text>
-            <TouchableOpacity style={s.modalBtn} onPress={() => setModalVisible(false)}>
+            <TouchableOpacity style={s.modalBtn} onPress={handleModalOk}>
               <Text style={s.modalBtnText}>OK</Text>
             </TouchableOpacity>
           </View>
@@ -225,7 +231,6 @@ export default function CadastroScreen() {
   );
 }
 
-// ── Estilos ───────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
   safe:   { flex: 1, backgroundColor: '#120024' },
   kav:    { flex: 1 },

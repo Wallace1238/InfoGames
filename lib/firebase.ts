@@ -18,5 +18,8 @@ const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0
 export const auth = initializeAuth(app, {
   persistence: getReactNativePersistence(AsyncStorage),
 });
+import { getFirestore } from 'firebase/firestore';
+
+export const db = getFirestore(app);
 
 export default app;

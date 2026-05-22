@@ -1,8 +1,4 @@
 // app/login.tsx
-// ─────────────────────────────────────────────────────────────────────────────
-// Tela de Login — Firebase Auth + Google Sign-In
-// ─────────────────────────────────────────────────────────────────────────────
-
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
@@ -18,26 +14,21 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-// ── Firebase ──────────────────────────────────────────────────────────────────
-// Certifique-se de ter criado app/lib/firebase.ts com initializeApp e getAuth
 import '@/lib/firebase';
 import {
   GoogleAuthProvider,
   getAuth,
   signInWithCredential,
   signInWithEmailAndPassword,
+  signOut,
 } from 'firebase/auth';
 
 const auth = getAuth();
 
-// ── Google Sign-In (expo-auth-session) ───────────────────────────────────────
-// Instale: npx expo install expo-auth-session expo-crypto
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 
 WebBrowser.maybeCompleteAuthSession();
-
-// ─────────────────────────────────────────────────────────────────────────────
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -47,8 +38,6 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
 
-  // ── Google Auth via expo-auth-session ─────────────────────────────────────
-  // Substitua os clientIds pelos seus (Firebase Console → Autenticação → Provedores → Google)
   const [request, response, promptAsync] = Google.useAuthRequest({
     androidClientId: 'SEU_ANDROID_CLIENT_ID.apps.googleusercontent.com',
     iosClientId: 'SEU_IOS_CLIENT_ID.apps.googleusercontent.com',
@@ -67,7 +56,6 @@ export default function LoginScreen() {
     }
   }, [response]);
 
-  // ── Login com e-mail/senha ────────────────────────────────────────────────
   async function handleLogin() {
     if (!email.trim() || !senha) {
       Alert.alert('Campos obrigatórios', 'Preencha e-mail e senha.');
@@ -75,39 +63,44 @@ export default function LoginScreen() {
     }
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), senha);
+      const { user } = await signInWithEmailAndPassword(auth, email.trim(), senha);
+
+      // 🔒 Bloqueia login se e-mail não foi verificado
+      if (!user.emailVerified) {
+        await signOut(auth);
+        Alert.alert(
+          '📧 E-mail não verificado',
+          'Por favor, confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.'
+        );
+        return;
+      }
+
       router.replace('/');
     } catch (err: any) {
       const msg =
-        err.code === 'auth/user-not-found' ? 'Usuário não encontrado.' :
-          err.code === 'auth/wrong-password' ? 'Senha incorreta.' :
-            err.code === 'auth/invalid-email' ? 'E-mail inválido.' :
-              err.code === 'auth/too-many-requests' ? 'Muitas tentativas. Aguarde.' :
-                err.message;
+        err.code === 'auth/user-not-found'    ? 'Usuário não encontrado.' :
+        err.code === 'auth/wrong-password'    ? 'Senha incorreta.' :
+        err.code === 'auth/invalid-email'     ? 'E-mail inválido.' :
+        err.code === 'auth/too-many-requests' ? 'Muitas tentativas. Aguarde.' :
+        err.message;
       Alert.alert('Erro ao entrar', msg);
     } finally {
       setLoading(false);
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   return (
     <SafeAreaView style={s.safe}>
-      <KeyboardAvoidingView
-        style={s.kav}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        {/* Logo / cabeçalho */}
+      <KeyboardAvoidingView style={s.kav} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+
         <View style={s.header}>
           <Text style={s.logo}>🎮</Text>
           <Text style={s.title}>InfoGames</Text>
           <Text style={s.subtitle}>Entre na sua conta</Text>
         </View>
 
-        {/* Formulário */}
         <View style={s.card}>
 
-          {/* E-mail */}
           <Text style={s.label}>E-mail</Text>
           <View style={s.inputWrap}>
             <Text style={s.inputIcon}>✉️</Text>
@@ -122,7 +115,6 @@ export default function LoginScreen() {
             />
           </View>
 
-          {/* Senha */}
           <Text style={s.label}>Senha</Text>
           <View style={s.inputWrap}>
             <Text style={s.inputIcon}>🔒</Text>
@@ -139,7 +131,6 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Botão entrar */}
           <TouchableOpacity
             style={[s.btn, loading && s.btnDisabled]}
             onPress={handleLogin}
@@ -152,14 +143,12 @@ export default function LoginScreen() {
             }
           </TouchableOpacity>
 
-          {/* Divisor */}
           <View style={s.divider}>
             <View style={s.dividerLine} />
             <Text style={s.dividerText}>ou</Text>
             <View style={s.dividerLine} />
           </View>
 
-          {/* Google */}
           <TouchableOpacity
             style={[s.googleBtn, (!request || loading) && s.btnDisabled]}
             onPress={() => promptAsync()}
@@ -172,7 +161,6 @@ export default function LoginScreen() {
 
         </View>
 
-        {/* Rodapé — ir para cadastro */}
         <View style={s.footer}>
           <Text style={s.footerText}>Não tem conta? </Text>
           <TouchableOpacity onPress={() => router.push('/cadastro')}>
@@ -185,8 +173,6 @@ export default function LoginScreen() {
   );
 }
 
-// ── Estilos ───────────────────────────────────────────────────────────────────
-
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#120024' },
   kav: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
@@ -197,11 +183,8 @@ const s = StyleSheet.create({
   subtitle: { color: '#9d4edd', fontSize: 14, marginTop: 4 },
 
   card: {
-    backgroundColor: '#1e0040',
-    borderRadius: 20,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: '#3c096c',
+    backgroundColor: '#1e0040', borderRadius: 20, padding: 24,
+    borderWidth: 1, borderColor: '#3c096c',
     ...Platform.select({
       ios: { shadowColor: '#9d4edd', shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 8 } },
       android: { elevation: 10 },
@@ -209,7 +192,6 @@ const s = StyleSheet.create({
   },
 
   label: { color: '#c77dff', fontSize: 12, fontWeight: '700', marginBottom: 6, marginTop: 12 },
-
   inputWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#120024', borderRadius: 12, borderWidth: 1, borderColor: '#3c096c', paddingHorizontal: 12 },
   inputIcon: { fontSize: 16, marginRight: 8 },
   input: { flex: 1, color: '#e0aaff', fontSize: 15, paddingVertical: 13 },
