@@ -1,50 +1,42 @@
-# Welcome to your Expo app 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
-## Get started
+T# 🎮 InfoGames
 
-1. Install dependencies
+Aplicativo mobile desenvolvido com **React Native/Expo** como projeto acadêmico da disciplina de Desenvolvimento Mobile — UNISUAM.
 
-   ```bash
-   npm install
-   ```
+## 📱 Sobre o projeto
 
-2. Start the app
+O InfoGames é um app de consulta e gerenciamento de jogos que consome a API do IGDB para exibir informações atualizadas sobre jogos populares, tendências e lançamentos recentes.
 
-   ```bash
-   npx expo start
-   ```
+## ✨ Funcionalidades
 
-In the output, you'll find options to open the app in a
+- 🔐 Autenticação com e-mail/senha e verificação por e-mail
+- 🏆 Listagem de jogos populares com carrossel automático
+- 📈 Ranking de jogos em alta (tendências)
+- 🚀 Lançamentos recentes
+- ⭐ Favoritos salvos no Firebase Firestore (create/read/delete)
+- 🌙 Suporte a tema claro/escuro
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 🛠️ Tecnologias
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- [React Native](https://reactnative.dev/)
+- [Expo](https://expo.dev/)
+- [Firebase Auth](https://firebase.google.com/)
+- [Firebase Firestore](https://firebase.google.com/)
+- [IGDB API](https://www.igdb.com/api)
+- [TypeScript](https://www.typescriptlang.org/)
 
-## Get a fresh project
+## 👥 Integrantes do grupo
 
-When you're ready, run:
+- Wallace P. Cruz
+
+## 📦 Como rodar o projeto
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## 📲 Download do APK
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Acesse a aba [Releases](https://github.com/Wallace1238/InfoGames/releases) para baixar o APK Android.
